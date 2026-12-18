@@ -1,0 +1,70 @@
+### IntelliJ Ultimate ka HTTP Client (ya koi bhi REST tool) is file se endpoints test kar sakta hai.
+
+### Products (public)
+GET http://localhost:8080/api/products
+
+### Customer login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"role": "customer", "email": "customer@fabrichub.pk", "password": "customer123"}
+
+> {% client.global.set("customerToken", response.body.token); %}
+
+### Place an order (customer): ek unstitched, ek standard size stitched
+POST http://localhost:8080/api/orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "name": "Amira Altaf",
+  "phone": "+92 300 0000000",
+  "address": "House 1, Street 2, Gulshan",
+  "city": "Karachi",
+  "province": "Sindh",
+  "pay": "Cash on delivery",
+  "notes": "Please deliver after 5 pm",
+  "items": [{"productId": 1, "qty": 1, "stitched": false}, {"productId": 7, "qty": 2, "stitched": true, "size": "L"}]
+}
+
+### My orders
+GET http://localhost:8080/api/orders/mine
+Authorization: Bearer {{customerToken}}
+
+### Toggle wishlist
+POST http://localhost:8080/api/wishlist/2/toggle
+Authorization: Bearer {{customerToken}}
+
+### Owner login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"role": "seller", "email": "owner@fabrichub.pk", "password": "owner123"}
+
+> {% client.global.set("sellerToken", response.body.token); %}
+
+### Owner: summary
+GET http://localhost:8080/api/owner/summary
+Authorization: Bearer {{sellerToken}}
+
+### Owner: all orders
+GET http://localhost:8080/api/owner/orders
+Authorization: Bearer {{sellerToken}}
+
+### Owner: sales & profit report (last 30 days)
+GET http://localhost:8080/api/owner/reports?days=30
+Authorization: Bearer {{sellerToken}}
+
+### Owner: all products
+GET http://localhost:8080/api/owner/products
+Authorization: Bearer {{sellerToken}}
+
+### Owner: set stock
+PATCH http://localhost:8080/api/owner/products/1/stock
+Authorization: Bearer {{sellerToken}}
+Content-Type: application/json
+
+{"stock": 20}
+
+### Public order tracking (order number badal dein)
+GET http://localhost:8080/api/orders/track/FH-1234
