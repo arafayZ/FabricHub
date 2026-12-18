@@ -24,23 +24,22 @@ public class OrderService {
 
     private final CustomerOrderRepository orders;
     private final ProductRepository products;
+    private final EmailService emailService; // ✅ ADDED
     private final long freeShippingFrom;
     private final long shippingFee;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(CustomerOrderRepository orders, ProductRepository products,
+                        EmailService emailService, // ✅ ADDED
                         @Value("${fabrichub.free-shipping-from:25000}") long freeShippingFrom,
                         @Value("${fabrichub.shipping-fee:500}") long shippingFee) {
         this.orders = orders;
         this.products = products;
+        this.emailService = emailService; // ✅ ADDED
         this.freeShippingFrom = freeShippingFrom;
         this.shippingFee = shippingFee;
     }
 
-    /**
-     * Order banata hai: price server nikalta hai (fabric + stitching charge), stock check karke ghatata hai
-     * (overselling nahi hoti), aur stitching ki details (size / measurements) order ke saath save hoti hain.
-     */
     @Transactional
     public OrderDto create(AuthUser user, CreateOrderRequest req) {
         if (!PAYMENTS.contains(req.pay())) {
@@ -105,7 +104,10 @@ public class OrderService {
         o.setTotal(subtotal + shipping);
         o.setStatus(0);
         o.setCreatedAt(Instant.now());
-        return OrderDto.from(orders.save(o));
+
+        CustomerOrder saved = orders.save(o); // ✅ save first
+        emailService.sendOrderConfirmation(saved); // ✅ send confirmation email
+        return OrderDto.from(saved);
     }
 
     private String newId() {
