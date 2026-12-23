@@ -24,18 +24,18 @@ public class OrderService {
 
     private final CustomerOrderRepository orders;
     private final ProductRepository products;
-    private final EmailService emailService; // ✅ ADDED
+    private final EmailService emailService;
     private final long freeShippingFrom;
     private final long shippingFee;
     private final SecureRandom random = new SecureRandom();
 
     public OrderService(CustomerOrderRepository orders, ProductRepository products,
-                        EmailService emailService, // ✅ ADDED
+                        EmailService emailService,
                         @Value("${fabrichub.free-shipping-from:25000}") long freeShippingFrom,
                         @Value("${fabrichub.shipping-fee:500}") long shippingFee) {
         this.orders = orders;
         this.products = products;
-        this.emailService = emailService; // ✅ ADDED
+        this.emailService = emailService;
         this.freeShippingFrom = freeShippingFrom;
         this.shippingFee = shippingFee;
     }
@@ -105,10 +105,30 @@ public class OrderService {
         o.setStatus(0);
         o.setCreatedAt(Instant.now());
 
-        CustomerOrder saved = orders.save(o); // ✅ save first
-        emailService.sendOrderConfirmation(saved); // ✅ send confirmation email
+        CustomerOrder saved = orders.save(o);
+        emailService.sendOrderConfirmation(saved);
         return OrderDto.from(saved);
     }
+
+    // ==================== STRIPE METHODS ====================
+
+    // Order ka total PKR * 100 (paisa) mein return karta hai
+    public long getOrderTotalInPaisa(String orderId) {
+        CustomerOrder order = orders.findById(orderId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+        return order.getTotal() * 100;
+    }
+
+    // Payment successful hone par order ko PAID mark karta hai
+    @Transactional
+    public void markOrderAsPaid(String orderId) {
+        CustomerOrder order = orders.findById(orderId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+        order.setStatus(1); // Status 1 = Confirmed / Paid
+        orders.save(order);
+    }
+
+    // ========================================================
 
     private String newId() {
         for (int i = 0; i < 30; i++) {

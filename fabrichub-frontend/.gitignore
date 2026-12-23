@@ -7,9 +7,17 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+
+# Build output
 dist
 dist-ssr
+
+# Local env files (Stripe keys, API URL, etc.)
+.env
+.env.local
+.env.*.local
 *.local
 
 # Editor directories and files

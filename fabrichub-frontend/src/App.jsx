@@ -8,6 +8,7 @@ import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Info from './pages/Info.jsx'
 import Track from './pages/Track.jsx'
+import Wishlist from './pages/Wishlist.jsx'
 import Checkout from './pages/customer/Checkout.jsx'
 import Account from './pages/customer/Account.jsx'
 import Owner from './pages/owner/Owner.jsx'
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/track" element={<Track />} />
       <Route path="/login" element={<Page><Login /></Page>} />
       <Route path="/signup" element={<Page><Signup /></Page>} />
+      <Route path="/wishlist" element={<Page><Wishlist /></Page>} />
       {/* Customer */}
       <Route path="/checkout" element={R(['customer'], <Checkout />)} />
       <Route path="/account" element={R(['customer'], <Account />)} />

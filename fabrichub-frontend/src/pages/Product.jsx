@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import Page from '../components/Page.jsx'
 import Card from '../components/Card.jsx'
 import Swatch from '../components/Swatch.jsx'
@@ -18,6 +18,7 @@ function ProductView({ id }) {
   const { products } = useStore()
   const { notify } = useCart()
   const addToBag = useAddToBag()
+  const navigate = useNavigate()
   const [q, setQ] = useState(1)
   const [stitched, setStitched] = useState(false)
   const [size, setSize] = useState('M')
@@ -30,14 +31,29 @@ function ProductView({ id }) {
   const unit = unitPrice(p, stitched)
   const availability = out ? 'Out of stock' : p.stock <= 5 ? `Only ${p.stock} left` : 'In stock'
 
-  const add = () => {
-    let measurements = null
+  const buildMeasurements = () => {
     if (stitched && size === 'CUSTOM') {
       const bad = fields.find(f => !(+m[f] >= 1 && +m[f] <= 120))
-      if (bad) return notify(`Please enter a valid ${bad.toLowerCase()} (in inches)`)
-      measurements = Object.fromEntries(fields.map(f => [f, +m[f]]))
+      if (bad) {
+        notify(`Please enter a valid ${bad.toLowerCase()} (in inches)`)
+        return null
+      }
+      return Object.fromEntries(fields.map(f => [f, +m[f]]))
     }
+    return null
+  }
+
+  const add = () => {
+    const measurements = buildMeasurements()
+    if (stitched && size === 'CUSTOM' && measurements === null) return
     addToBag(p, q, { stitched, size: stitched ? size : '', measurements })
+  }
+
+  const orderNow = () => {
+    const measurements = buildMeasurements()
+    if (stitched && size === 'CUSTOM' && measurements === null) return
+    addToBag(p, q, { stitched, size: stitched ? size : '', measurements })
+    navigate('/checkout')
   }
 
   return (<Page><div className="grid g2"><Swatch p={p} style={{ minHeight: 420 }} />
@@ -75,7 +91,11 @@ function ProductView({ id }) {
 
       <div className="row" style={{ justifyContent: 'flex-start', margin: '20px 0' }}>
         <button className="btn alt sm" onClick={() => setQ(Math.max(1, q - 1))}>−</button><b>{q}</b><button className="btn alt sm" onClick={() => setQ(Math.min(Math.max(p.stock, 1), q + 1))}>+</button>
-        <button className="btn" style={{ flex: 1 }} disabled={out} onClick={add}>{out ? 'Out of stock' : 'Add to bag · ' + pkr(unit * q)}</button></div>
+      </div>
+      <div className="row" style={{ gap: 12, marginBottom: 20 }}>
+        <button className="btn alt" style={{ flex: 1 }} disabled={out} onClick={add}>{out ? 'Out of stock' : 'Add to bag · ' + pkr(unit * q)}</button>
+        <button className="btn" style={{ flex: 1 }} disabled={out} onClick={orderNow}>{out ? 'Out of stock' : 'Order now · ' + pkr(unit * q)}</button>
+      </div>
 
       <div className="card"><h3>Fabric details</h3><table><tbody>
         <tr><td>Fabric</td><td>{p.fabric}</td></tr>

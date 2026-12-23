@@ -21,6 +21,12 @@
   </properties>
 
   <dependencies>
+    <!-- Strip Payment Gateway -->
+    <dependency>
+      <groupId>com.stripe</groupId>
+      <artifactId>stripe-java</artifactId>
+      <version>26.0.0</version>
+    </dependency>
     <!-- email -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
