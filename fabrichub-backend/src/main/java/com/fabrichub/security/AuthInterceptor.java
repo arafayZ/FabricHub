@@ -1,69 +1,53 @@
-package com.fabrichub.config;
+package com.fabrichub.security;
 
-import com.fabrichub.storage.FileStorage;
-import com.fabrichub.security.AuthInterceptor;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.http.CacheControl;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import com.fabrichub.common.ApiException;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
 
-@Configuration
-public class WebConfig implements WebMvcConfigurer {
+import java.util.Arrays;
 
-    private final FileStorage storage;
-    private final AuthInterceptor auth;
+@Component
+public class AuthInterceptor implements HandlerInterceptor {
 
-    public WebConfig(FileStorage storage, AuthInterceptor auth) {
-        this.storage = storage;
-        this.auth = auth;
+    public static final String ATTR = "fabrichub.authUser";
+
+    private final JwtService jwt;
+
+    public AuthInterceptor(JwtService jwt) {
+        this.jwt = jwt;
     }
 
     @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String location = storage.getImagesDir().toUri().toString();
-        if (!location.endsWith("/")) location += "/";
-        registry.addResourceHandler("/images/**")
-                .addResourceLocations(location)
-                .setCacheControl(CacheControl.noCache());
-    }
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(auth).addPathPatterns("/api/**");
-    }
+        AuthUser user = null;
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            try {
+                user = jwt.parse(header.substring(7));
+            } catch (JwtException | IllegalArgumentException e) {
+                user = null;
+            }
+        }
+        if (user != null) request.setAttribute(ATTR, user);
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins(
-                        "http://localhost:5173",
-                        "http://127.0.0.1:5173",
-                        "https://fabrichub-frontend.netlify.app"
-                )
-                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .allowCredentials(true);
-    }
+        if (!(handler instanceof HandlerMethod method)) return true;
 
-    @Bean
-    public CorsFilter corsFilter() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
-        config.addAllowedOrigin("http://localhost:5173");
-        config.addAllowedOrigin("http://127.0.0.1:5173");
-        config.addAllowedOrigin("https://fabrichub-frontend.netlify.app");
-        config.addAllowedHeader("*");
-        config.addAllowedMethod("*");
-        config.setMaxAge(3600L);
+        Roles roles = method.getMethodAnnotation(Roles.class);
+        if (roles == null) roles = AnnotatedElementUtils.findMergedAnnotation(method.getBeanType(), Roles.class);
+        if (roles == null) return true;
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return new CorsFilter(source);
+        if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Please log in first");
+        if (!Arrays.asList(roles.value()).contains(user.role())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this");
+        }
+        return true;
     }
 }
