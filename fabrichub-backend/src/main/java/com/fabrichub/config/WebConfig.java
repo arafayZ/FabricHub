@@ -2,7 +2,6 @@ package com.fabrichub.config;
 
 import com.fabrichub.storage.FileStorage;
 import com.fabrichub.security.AuthInterceptor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -15,13 +14,10 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final FileStorage storage;
     private final AuthInterceptor auth;
-    private final String[] origins;
 
-    public WebConfig(FileStorage storage, AuthInterceptor auth,
-                     @Value("${fabrichub.cors-origins}") String[] origins) {
+    public WebConfig(FileStorage storage, AuthInterceptor auth) {
         this.storage = storage;
         this.auth = auth;
-        this.origins = origins;
     }
 
     /** data/images/ folder ki files /images/<naam> par milti hain. */
@@ -42,8 +38,13 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins(origins)
+                .allowedOrigins(
+                        "http://localhost:5173",
+                        "http://127.0.0.1:5173",
+                        "https://fabrichub-frontend.netlify.app"
+                )
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                .allowCredentials(true);
     }
 }
