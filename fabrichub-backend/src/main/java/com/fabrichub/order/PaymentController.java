@@ -45,6 +45,9 @@ public class PaymentController {
 
             PaymentIntent intent = PaymentIntent.create(params);
 
+            // PaymentIntent ID ko order ke saath save karein
+            orderService.attachPaymentIntent(orderId, intent.getId());
+
             return ResponseEntity.ok(Map.of(
                     "clientSecret", intent.getClientSecret(),
                     "paymentIntentId", intent.getId()

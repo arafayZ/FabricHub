@@ -58,9 +58,29 @@ public class CustomerOrder {
     @Column(name = "has_stitching", nullable = false)
     private boolean hasStitching;
 
-    /** 0 Confirmed, 1 Stitching, 2 Dispatched, 3 Delivered (bina stitching ke order 1 skip karta hai) */
+    /** 0 Confirmed, 1 Stitching, 2 Dispatched, 3 Delivered */
     @Column(name = "order_status", nullable = false)
     private int status;
+
+    // ==================== STRIPE PAYMENT FIELDS ====================
+
+    /** PENDING, PAID, FAILED, COD */
+    @Column(name = "payment_status", length = 20)
+    private String paymentStatus = "PENDING";
+
+    @Column(name = "payment_intent_id", length = 120)
+    private String paymentIntentId;
+
+    @Column(name = "paid_at")
+    private Instant paidAt;
+
+    @Column(name = "card_brand", length = 30)
+    private String cardBrand;
+
+    @Column(name = "card_last4", length = 4)
+    private String cardLast4;
+
+    // ===============================================================
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -101,4 +121,16 @@ public class CustomerOrder {
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public List<OrderLine> getItems() { return items; }
     public void setItems(List<OrderLine> items) { this.items = items; }
+
+    // Stripe fields getters/setters
+    public String getPaymentStatus() { return paymentStatus; }
+    public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
+    public String getPaymentIntentId() { return paymentIntentId; }
+    public void setPaymentIntentId(String paymentIntentId) { this.paymentIntentId = paymentIntentId; }
+    public Instant getPaidAt() { return paidAt; }
+    public void setPaidAt(Instant paidAt) { this.paidAt = paidAt; }
+    public String getCardBrand() { return cardBrand; }
+    public void setCardBrand(String cardBrand) { this.cardBrand = cardBrand; }
+    public String getCardLast4() { return cardLast4; }
+    public void setCardLast4(String cardLast4) { this.cardLast4 = cardLast4; }
 }

@@ -19,7 +19,7 @@ import java.util.Set;
 @Service
 public class OrderService {
 
-    private static final Set<String> PAYMENTS = Set.of("Cash on delivery", "Debit / credit card", "Direct bank transfer");
+    private static final Set<String> PAYMENTS = Set.of("Cash on delivery", "Debit / credit card");
     private static final Set<String> SIZES = Set.of("S", "M", "L", "XL", "CUSTOM");
 
     private final CustomerOrderRepository orders;
@@ -105,8 +105,21 @@ public class OrderService {
         o.setStatus(0);
         o.setCreatedAt(Instant.now());
 
+        // Payment status set karein
+        if ("Cash on delivery".equals(o.getPay())) {
+            o.setPaymentStatus("COD");
+        } else {
+            o.setPaymentStatus("PENDING");
+        }
+
         CustomerOrder saved = orders.save(o);
-        emailService.sendOrderConfirmation(saved);
+
+        // ✅ Email sirf COD ke liye yahan bhejein.
+        // Card payment ki email webhook (markOrderAsPaid) se jayegi.
+        if ("Cash on delivery".equals(o.getPay())) {
+            emailService.sendOrderConfirmation(saved);
+        }
+
         return OrderDto.from(saved);
     }
 
@@ -119,13 +132,30 @@ public class OrderService {
         return order.getTotal() * 100;
     }
 
-    // Payment successful hone par order ko PAID mark karta hai
+    // PaymentIntent ID ko order ke saath save karta hai (create-intent ke waqt)
     @Transactional
-    public void markOrderAsPaid(String orderId) {
+    public void attachPaymentIntent(String orderId, String paymentIntentId) {
+        CustomerOrder order = orders.findById(orderId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
+        order.setPaymentIntentId(paymentIntentId);
+        orders.save(order);
+    }
+
+    // Payment successful hone par order ko PAID mark karta hai (webhook se)
+    @Transactional
+    public void markOrderAsPaid(String orderId, String paymentIntentId, String cardBrand, String cardLast4) {
         CustomerOrder order = orders.findById(orderId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
         order.setStatus(1); // Status 1 = Confirmed / Paid
+        order.setPaymentStatus("PAID");
+        order.setPaymentIntentId(paymentIntentId);
+        order.setPaidAt(Instant.now());
+        if (cardBrand != null) order.setCardBrand(cardBrand);
+        if (cardLast4 != null) order.setCardLast4(cardLast4);
         orders.save(order);
+
+        // ✅ Payment confirm hone ke baad email bhejein
+        emailService.sendOrderConfirmation(order);
     }
 
     // ========================================================

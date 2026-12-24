@@ -24,7 +24,10 @@ public class EmailService {
 
     @Async
     public void sendOrderConfirmation(CustomerOrder order) {
+        System.out.println("=== EMAIL ATTEMPT for order: " + order.getId() + " to: " + order.getEmail() + " ===");
+
         if (order.getEmail() == null || order.getEmail().isBlank() || from == null || from.isBlank()) {
+            System.out.println("=== EMAIL SKIPPED: email or from address is blank ===");
             return;
         }
         try {
@@ -40,7 +43,7 @@ public class EmailService {
                 String desc = l.isStitched()
                         ? (l.getSize().equalsIgnoreCase("CUSTOM") ? "Stitched · custom measurements" : "Stitched · size " + l.getSize())
                         : "Unstitched fabric";
-                long lineTotal = l.getUnit() * l.getQty(); // ✅ fixed: getUnit() instead of getUnitPrice()
+                long lineTotal = l.getUnit() * l.getQty();
                 linesHtml.append("<tr>")
                         .append("<td style='padding:6px 0;'>").append(l.getName())
                         .append("<br><span style='color:#777;font-size:12px;'>").append(desc).append("</span></td>")
@@ -83,9 +86,12 @@ public class EmailService {
 
             helper.setText(html, true);
             mailSender.send(msg);
+            System.out.println("=== EMAIL SENT for order: " + order.getId() + " ===");
+
         } catch (Exception e) {
-            // Email fail hone par order fail nahi hona chahiye
-            System.err.println("Order confirmation email failed for " + order.getId() + ": " + e.getMessage());
+            System.err.println("=== EMAIL FAILED for " + order.getId() + " ===");
+            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

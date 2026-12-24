@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Link } from 'react-router-dom'
 import RequireRole from './components/RequireRole.jsx'
 import Page from './components/Page.jsx'
 import Home from './pages/Home.jsx'
@@ -28,6 +28,21 @@ export default function App() {
       <Route path="/login" element={<Page><Login /></Page>} />
       <Route path="/signup" element={<Page><Signup /></Page>} />
       <Route path="/wishlist" element={<Page><Wishlist /></Page>} />
+
+      {/* Stripe payment ke baad yahan redirect hota hai */}
+      <Route path="/order-confirmed" element={
+        <Page>
+          <div className="card" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
+            <h1 style={{ fontSize: 30 }}>Payment successful</h1>
+            <p className="mute" style={{ margin: '12px 0 20px' }}>
+              Your payment has been received. Thank you for your order!
+            </p>
+            <Link to="/account" className="btn">Track in my account</Link>{' '}
+            <Link to="/catalog" className="btn alt">Continue shopping</Link>
+          </div>
+        </Page>
+      } />
+
       {/* Customer */}
       <Route path="/checkout" element={R(['customer'], <Checkout />)} />
       <Route path="/account" element={R(['customer'], <Account />)} />

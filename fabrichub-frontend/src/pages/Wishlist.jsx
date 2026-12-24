@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import Page from '../components/Page.jsx'
 import Card from '../components/Card.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -11,7 +10,7 @@ export default function Wishlist() {
   const saved = products.filter(p => wishlist?.includes(p.id))
 
   return (
-    <Page>
+    <>
       <h1>My Wishlist</h1>
       <p className="mute" style={{ margin: '8px 0 20px' }}>
         {saved.length} saved {saved.length === 1 ? 'article' : 'articles'}
@@ -33,6 +32,6 @@ export default function Wishlist() {
           {saved.map(p => <Card key={p.id} p={p} />)}
         </div>
       )}
-    </Page>
+    </>
   )
 }
