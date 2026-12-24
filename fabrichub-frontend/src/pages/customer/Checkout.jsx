@@ -28,7 +28,7 @@ function StripePaymentForm({ order }) {
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/order-confirmed`,
+        return_url: `${window.location.origin}/#/order-confirmed`,
       },
     })
 

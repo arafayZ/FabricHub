@@ -1,24 +1,32 @@
 package com.fabrichub.order;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import jakarta.mail.internet.MimeMessage;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.text.NumberFormat;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final ObjectMapper json = new ObjectMapper();
+    private final String apiKey;
     private final String from;
 
-    public EmailService(JavaMailSender mailSender,
+    public EmailService(@Value("${BREVO_API_KEY:}") String apiKey,
                         @Value("${fabrichub.mail-from:${spring.mail.username:}}") String from) {
-        this.mailSender = mailSender;
+        this.apiKey = apiKey;
         this.from = from;
     }
 
@@ -31,13 +39,6 @@ public class EmailService {
             return;
         }
         try {
-            MimeMessage msg = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(msg, true, "UTF-8");
-
-            helper.setFrom(from, "FabricHub Atelier");
-            helper.setTo(order.getEmail());
-            helper.setSubject("Order Confirmed #" + order.getId() + " — FabricHub");
-
             StringBuilder linesHtml = new StringBuilder();
             for (OrderLine l : order.getItems()) {
                 String desc = l.isStitched()
@@ -84,8 +85,24 @@ public class EmailService {
                     order.getPay()
             );
 
-            helper.setText(html, true);
-            mailSender.send(msg);
+            // Render free plan SMTP block karta hai, is liye Brevo ki HTTPS API
+            String body = json.writeValueAsString(Map.of(
+                    "sender", Map.of("name", "FabricHub Atelier", "email", from),
+                    "to", List.of(Map.of("email", order.getEmail())),
+                    "subject", "Order Confirmed #" + order.getId() + " — FabricHub",
+                    "htmlContent", html));
+
+            HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.brevo.com/v3/smtp/email"))
+                    .timeout(Duration.ofSeconds(20))
+                    .header("api-key", apiKey)
+                    .header("content-type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
+                    .build();
+
+            HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() >= 300) {
+                throw new IllegalStateException("Brevo " + res.statusCode() + ": " + res.body());
+            }
             System.out.println("=== EMAIL SENT for order: " + order.getId() + " ===");
 
         } catch (Exception e) {
