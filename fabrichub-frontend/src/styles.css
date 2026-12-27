@@ -70,3 +70,16 @@ textarea{font:inherit;padding:10px;border:1px solid var(--line);background:#fff;
   .products .pfoot .btn{width:100%}
   .products h3{font-size:15px}
 }
+
+footer.foot{background:#1a1a1a;color:#bdb6a8;border-top:3px solid #c9a15f;padding:56px 0 24px;font-size:14px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+.foot-logo{color:#fff;font-size:24px;margin-bottom:12px}
+.foot-brand p{max-width:320px;line-height:1.7}
+.foot h4{color:#c9a15f;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
+.foot nav a{display:block;width:fit-content;color:inherit;padding:5px 0}
+.foot nav a:hover,.foot nav a:focus-visible{color:#fff;text-decoration:underline}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid #333;font-size:12px}
+@media(max-width:800px){
+  .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .foot-brand{grid-column:1/-1}
+}
