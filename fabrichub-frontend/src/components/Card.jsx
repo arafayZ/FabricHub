@@ -13,14 +13,16 @@ export default function Card({ p }) {
   const out = soldOut(p)
   const liked = user?.role === 'customer' && wishlist.includes(p.id)
   return (
-    <div className="card">
+    <div className="card pcard">
       <div style={{ position: 'relative' }}>
         <Link to={`/product/${p.id}`} style={{ display: 'block' }}><Swatch p={p}><span className="tag">{out ? 'Sold out' : p.tag}</span></Swatch></Link>
         <button className="heart" aria-label={liked ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={liked} onClick={() => toggleWish(p)}>{liked ? '♥' : '♡'}</button>
       </div>
-      <p className="mute small" style={{ marginTop: 12 }}>{p.fabric}{p.brand ? ' · ' + p.brand : ''} · {p.stitchable ? 'Unstitched or stitched' : 'Unstitched'}</p>
-      <h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
-      <div className="row" style={{ marginTop: 8 }}><b>{pkr(p.price)}</b><button className="btn sm" disabled={out} onClick={() => addToBag(p)}>{out ? 'Sold out' : 'Add to bag'}</button></div>
+      <div className="pbody">
+      <p className="mute small">{p.fabric}{p.brand ? ' · ' + p.brand : ''} · {p.stitchable ? 'Unstitched or stitched' : 'Unstitched'}</p>
+      <h3><Link className="stretch" to={`/product/${p.id}`}>{p.name}</Link></h3>
+      <div className="row pfoot"><b>{pkr(p.price)}</b><button className="btn sm" disabled={out} onClick={() => addToBag(p)}>{out ? 'Sold out' : 'Add to bag'}</button></div>
+      </div>
     </div>
   )
 }

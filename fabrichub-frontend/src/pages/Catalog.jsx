@@ -1,3 +1,4 @@
+import Loading from '../components/Loading.jsx'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Page from '../components/Page.jsx'
@@ -7,7 +8,7 @@ import { useStore } from '../context/StoreContext.jsx'
 const BANDS = [['Any price', 0, Infinity], ['Under PKR 15,000', 0, 15000], ['PKR 15,000 – 30,000', 15000, 30000], ['Above PKR 30,000', 30000, Infinity]]
 
 export default function Catalog({ gender = 'women' }) {
-  const { products } = useStore()
+  const { products, loading } = useStore()
   const [params, setParams] = useSearchParams()
   const [sort, setSort] = useState('featured')
   const [band, setBand] = useState(0)
@@ -38,5 +39,5 @@ export default function Catalog({ gender = 'women' }) {
     </div>
     <div className="layout"><aside className="card" style={{ height: 'fit-content' }}><b>Fabric type</b>
       {['All', ...new Set(all.map(p => p.fabric))].map(x => <label key={x} style={{ display: 'block', margin: '8px 0' }}><input type="radio" name="f" checked={fabric === x} onChange={() => setParam('fabric', x === 'All' ? '' : x)} style={{ width: 'auto', marginRight: 8 }} />{x}</label>)}</aside>
-      {list.length ? <div className="grid g3">{list.map(p => <Card key={p.id} p={p} />)}</div> : <p className="mute">No designs match your filters.</p>}</div></Page>)
+      {loading ? <Loading /> : list.length ? <div className="grid g3 products">{list.map(p => <Card key={p.id} p={p} />)}</div> : <p className="mute">No designs match your filters.</p>}</div></Page>)
 }

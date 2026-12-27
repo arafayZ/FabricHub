@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { baseProducts } from '../data/products.js'
 import { useAuth } from './AuthContext.jsx'
 import {
   fetchProducts, createOrder, myOrders, ownerOrders, advanceOrderApi, getWishlist, toggleWishlist,
@@ -9,20 +8,29 @@ const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
 
 // Products, orders aur wishlist ab backend se aate hain.
-// Backend band ho to products demo data se dikhte hain (orders/wishlist khali).
+// Products aane tak loading dikhta hai; backend so raha ho to har 5 second baad dobara try.
 export function StoreProvider({ children }) {
   const { user } = useAuth()
   const uid = user?.id
   const role = user?.role
   const [remote, setRemote] = useState(null)
+  const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState({ uid: null, orders: [], wish: [] })
 
   // Products: pehli baar aur har baar jab tab par wapas aayein
   const refreshProducts = useCallback(() => fetchProducts().then(list => { if (list) setRemote(list) }), [])
   useEffect(() => {
-    refreshProducts()
+    let timer, tries = 0, stop = false
+    const first = async () => {
+      const list = await fetchProducts()
+      if (stop) return
+      if (list) return setRemote(list)
+      if (++tries >= 36) return setFailed(true)
+      timer = setTimeout(first, 5000)
+    }
+    first()
     window.addEventListener('focus', refreshProducts)
-    return () => window.removeEventListener('focus', refreshProducts)
+    return () => { stop = true; clearTimeout(timer); window.removeEventListener('focus', refreshProducts) }
   }, [refreshProducts])
 
   // Logged-in user ke orders (customer: apne, owner: sab) aur wishlist
@@ -58,9 +66,10 @@ export function StoreProvider({ children }) {
     patch(cur => ({ ...cur, wish: ids }))
   }
 
-  const products = remote ?? baseProducts
+  const products = remote ?? []
+  const loading = !remote && !failed
   return (
-    <Ctx.Provider value={{ products, refreshProducts, orders: mine.orders, wishlist: mine.wish, placeOrder, advanceOrder, toggleWish }}>
+    <Ctx.Provider value={{ products, loading, refreshProducts, orders: mine.orders, wishlist: mine.wish, placeOrder, advanceOrder, toggleWish }}>
       {children}
     </Ctx.Provider>
   )

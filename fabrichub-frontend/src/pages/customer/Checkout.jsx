@@ -52,7 +52,7 @@ function StripePaymentForm({ order }) {
 export default function Checkout() {
   const { items, setQty, remove, clear } = useCart()
   const { user } = useAuth()
-  const { products, placeOrder, refreshProducts } = useStore()
+  const { products, loading, placeOrder, refreshProducts } = useStore()
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: '',
@@ -164,6 +164,7 @@ export default function Checkout() {
     <Link to="/catalog" className="btn alt">Continue shopping</Link>
   </div></Page>)
 
+  if (loading) return <Page><p className="mute" role="status">Loading your bag…</p></Page>
   if (!lines.length) return (<Page><div className="card" style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
     <h1 style={{ fontSize: 30 }}>Your bag is empty</h1>
     <p className="mute" style={{ margin: '12px 0 20px' }}>Add something from the catalog to get started.</p>

@@ -39,7 +39,7 @@ export default function Login() {
   return (
     <div className="card" style={{ maxWidth: 420, margin: '0 auto' }}>
       <h1 style={{ fontSize: 30, marginBottom: 6 }}>Sign in</h1>
-      <p className="mute small" style={{ marginBottom: 16 }}>Apna account type select karein</p>
+      <p className="mute small" style={{ marginBottom: 16 }}>Choose your account type</p>
       <div className="row" style={{ gap: 8, marginBottom: 20 }}>
         {ROLES.map(([k, label]) => (
           <button key={k} type="button" className={'btn sm' + (role === k ? '' : ' alt')} style={{ flex: 1 }} onClick={() => pick(k)}>{label}</button>
