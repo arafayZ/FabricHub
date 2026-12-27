@@ -25,7 +25,7 @@ export default function Home() {
   const women = products.filter(p => p.gender === 'women').slice(0, 4)
   const men = products.filter(p => p.gender === 'men').slice(0, 4)
   return (<><Nav />
-    <section className="hero2" style={{ backgroundImage: `url(${heroBg})` }}>
+    <section className="hero2" style={{ '--bg': `url(${heroBg})` }}>
       <div className="hero2-inner">
         <span className="hero2-tag">● The 2026 Festive &amp; Chiffon Loom</span>
         <h1>Timeless Fabrics,<br /><i>Beautifully Chosen</i></h1>
