@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import Loading from '../components/Loading.jsx'
-import heroBg from '../assets/hero-bg.webp'
+import heroBg from '../assets/hero-bg.png'
 import Card from '../components/Card.jsx'
 import { useStore } from '../context/StoreContext.jsx'
 
